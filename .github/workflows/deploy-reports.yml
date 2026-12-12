@@ -1,0 +1,44 @@
+name: Deploy Historical Test Reports to GitHub Pages
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Android Appium E2E & Reporting"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish-reports:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare Report Site
+        run: |
+          mkdir -p site/reports/latest/screenshots site/reports/latest/logs
+          mkdir -p "site/reports/history/build-${{ github.run_number }}"
+          if [ -d "Test Results/HTML" ]; then
+            cp -r "Test Results/HTML/"* site/reports/latest/ || true
+          fi
+          if [ -d "Test Results/Summary" ]; then
+            cp -r "Test Results/Summary/"* site/reports/latest/ || true
+          fi
+          cp -r site/reports/latest/* "site/reports/history/build-${{ github.run_number }}/" || true
+          echo '<meta http-equiv="refresh" content="0; url=reports/latest/execution-report.html" />' > site/index.html
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

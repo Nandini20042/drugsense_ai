@@ -1,0 +1,156 @@
+name: Android Appium E2E & Reporting
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *'
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+jobs:
+  android-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Stage 1 - Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Stage 2 - Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Stage 3 - Setup Android SDK & Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.0'
+          channel: 'stable'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Stage 4 - Install Dependencies
+        run: |
+          flutter pub get
+          cd backend && npm ci
+          cd ../automation && npm ci
+
+      - name: Stage 5 - Build Debug APK
+        run: flutter build apk --debug
+
+      - name: Start Backend Server for E2E
+        run: |
+          cd backend
+          cp -n .env.example .env || true
+          nohup node src/server.js > ../backend-ci.log 2>&1 &
+          sleep 3
+          curl -sf http://127.0.0.1:3000/api/health
+
+      - name: Stage 6-13 - Run Emulator, Appium Server, and E2E Suite
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            echo "Stage 7: Verify Emulator Readiness"
+            adb wait-for-device
+            adb shell getprop ro.build.version.release
+
+            echo "Stage 8: Install APK"
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk
+
+            echo "Stage 9: Start Appium Server"
+            npm install -g appium
+            appium driver install uiautomator2
+            nohup appium --address 127.0.0.1 --port 4723 > appium-server.log 2>&1 &
+
+            echo "Stage 10: Verify Appium Health"
+            for i in $(seq 1 30); do
+              if curl -sf http://127.0.0.1:4723/status; then break; fi
+              sleep 2
+            done
+
+            echo "Stage 11-17: Execute Appium E2E Tests & Generate Reports"
+            cd automation
+            npm test
+
+            echo "Stage 13: Capture Device & Appium Logs"
+            mkdir -p "../Test Results/Logs"
+            adb logcat -d > "../Test Results/Logs/adb-logcat.log" || true
+            cp ../appium-server.log "../Test Results/Logs/appium-server.log" || true
+
+      - name: Stage 18 - Upload Artifacts (Always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-e2e-test-results-${{ github.run_number }}
+          retention-days: 30
+          path: |
+            Test Results/Excel/
+            Test Results/HTML/
+            Test Results/JSON/
+            Test Results/Screenshots/
+            Test Results/Logs/
+            Test Results/Summary/
+
+      - name: Stage 21 - Publish GitHub Actions Summary
+        if: always()
+        run: |
+          if [ -f "Test Results/Summary/summary.md" ]; then
+            cat "Test Results/Summary/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "# Android Appium E2E Execution Summary" >> "$GITHUB_STEP_SUMMARY"
+            echo "Summary file was not generated because infrastructure failed before reporting." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy-pages:
+    needs: android-e2e
+    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Download Test Results Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-e2e-test-results-${{ github.run_number }}
+          path: downloaded-results
+
+      - name: Stage 19-20 - Prepare Latest & Historical Reports
+        run: |
+          mkdir -p gh-pages-site/reports/latest/screenshots gh-pages-site/reports/latest/logs
+          mkdir -p "gh-pages-site/reports/history/build-${{ github.run_number }}"
+          cp -r downloaded-results/HTML/* gh-pages-site/reports/latest/ || true
+          cp -r downloaded-results/Summary/* gh-pages-site/reports/latest/ || true
+          cp -r downloaded-results/Screenshots/* gh-pages-site/reports/latest/screenshots/ || true
+          cp -r downloaded-results/Logs/* gh-pages-site/reports/latest/logs/ || true
+          cp -r gh-pages-site/reports/latest/* "gh-pages-site/reports/history/build-${{ github.run_number }}/" || true
+          echo '<meta http-equiv="refresh" content="0; url=reports/latest/execution-report.html" />' > gh-pages-site/index.html
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: gh-pages-site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

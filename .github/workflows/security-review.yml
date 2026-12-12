@@ -1,0 +1,101 @@
+name: Backend Security Review & DevSecOps
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect Backend Framework
+        id: detect
+        run: |
+          if [ -f "backend/package.json" ]; then
+            echo "stack=nodejs-express" >> "$GITHUB_OUTPUT"
+          elif [ -f "pom.xml" ]; then
+            echo "stack=java-spring" >> "$GITHUB_OUTPUT"
+          elif [ -f "requirements.txt" ]; then
+            echo "stack=python" >> "$GITHUB_OUTPUT"
+          else
+            echo "stack=unknown" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.detect.outputs.stack == 'nodejs-express'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Backend Dependencies & Audit
+        if: steps.detect.outputs.stack == 'nodejs-express'
+        run: |
+          cd backend
+          npm ci
+          npm audit --audit-level=critical
+
+      - name: Run Backend Unit & API Integration Tests
+        if: steps.detect.outputs.stack == 'nodejs-express'
+        run: |
+          cd backend
+          npm test
+
+      - name: Run Semgrep SAST
+        uses: returntocorp/semgrep-action@v1
+        continue-on-error: true
+        with:
+          config: p/default
+
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@master
+        continue-on-error: true
+        with:
+          scan-type: 'fs'
+          scan-ref: 'backend'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '0'
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Non-Destructive DAST & 100-VU Baseline Load Test
+        if: steps.detect.outputs.stack == 'nodejs-express'
+        run: |
+          cd backend
+          cp -n .env.example .env || true
+          nohup node src/server.js > ../ci-backend.log 2>&1 &
+          sleep 3
+          cd ..
+          node "Vulnerability Test Results/scripts/run-dast-checks.js"
+          DURATION_SECONDS=30 node "Vulnerability Test Results/scripts/run-baseline-load-test.js"
+
+      - name: Upload Security & Performance Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulnerability-test-results-${{ github.run_number }}
+          retention-days: 30
+          path: |
+            Vulnerability Test Results/
+
+      - name: Publish GitHub Actions Summary
+        if: always()
+        run: |
+          cat "Vulnerability Test Results/executive-summary.md" >> "$GITHUB_STEP_SUMMARY"

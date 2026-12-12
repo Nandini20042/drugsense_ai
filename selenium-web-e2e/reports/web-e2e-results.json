@@ -1,0 +1,115 @@
+{
+  "baseUrl": "http://localhost:8080",
+  "results": [
+    {
+      "id": "WEB_AUTH_001",
+      "module": "Authentication",
+      "name": "Fresh session opens Sign In screen by default",
+      "priority": "P0",
+      "expected": "Sign In screen rendered for unauthenticated session",
+      "status": "PASSED",
+      "durationMs": 2842,
+      "actual": "Sign In screen rendered for unauthenticated session",
+      "screenshot": ""
+    },
+    {
+      "id": "WEB_AUTHZ_001",
+      "module": "Authorization",
+      "name": "Protected /#/dashboard route blocks unauthenticated access",
+      "priority": "P0",
+      "expected": "Redirects unauthenticated request to Sign In",
+      "status": "PASSED",
+      "durationMs": 1530,
+      "actual": "Redirects unauthenticated request to Sign In",
+      "screenshot": ""
+    },
+    {
+      "id": "WEB_AUTHZ_002",
+      "module": "Authorization",
+      "name": "Protected /#/chatbot, /#/history, /#/admin block unauthenticated access",
+      "priority": "P0",
+      "expected": "Sign In rendered for all protected routes",
+      "status": "PASSED",
+      "durationMs": 4163,
+      "actual": "Sign In rendered for all protected routes",
+      "screenshot": ""
+    },
+    {
+      "id": "WEB_REG_001",
+      "module": "Registration",
+      "name": "Sign Up link navigates to Registration and redirects to Sign In",
+      "priority": "P0",
+      "expected": "New user created and redirected back to Sign In",
+      "status": "PASSED",
+      "durationMs": 5090,
+      "actual": "New user created and redirected back to Sign In",
+      "screenshot": ""
+    },
+    {
+      "id": "WEB_AUTH_002",
+      "module": "Authentication",
+      "name": "Valid login redirects to Home Dashboard",
+      "priority": "P0",
+      "expected": "Authenticated user lands on DrugSense AI Suite dashboard",
+      "status": "PASSED",
+      "durationMs": 2247,
+      "actual": "Authenticated user lands on DrugSense AI Suite dashboard",
+      "screenshot": ""
+    },
+    {
+      "id": "WEB_CHAT_001",
+      "module": "AI Chatbot",
+      "name": "Send AI query and persist chat history",
+      "priority": "P1",
+      "expected": "AI response shown and saved in chat history",
+      "status": "PASSED",
+      "durationMs": 2918,
+      "actual": "AI response shown and saved in chat history",
+      "screenshot": ""
+    },
+    {
+      "id": "WEB_MED_001",
+      "module": "Medicine History",
+      "name": "Select compound in Catalog and verify Medicine History tab",
+      "priority": "P1",
+      "expected": "Aspirin appears in Medicine History",
+      "status": "PASSED",
+      "durationMs": 6860,
+      "actual": "Aspirin appears in Medicine History",
+      "screenshot": ""
+    },
+    {
+      "id": "WEB_SET_001",
+      "module": "Settings",
+      "name": "Settings screen shows authenticated user profile",
+      "priority": "P2",
+      "expected": "Authenticated user email visible in Settings",
+      "status": "PASSED",
+      "durationMs": 779,
+      "actual": "Authenticated user email visible in Settings",
+      "screenshot": ""
+    },
+    {
+      "id": "WEB_RBAC_001",
+      "module": "RBAC",
+      "name": "Standard user cannot access Admin Dashboard",
+      "priority": "P0",
+      "expected": "Access Denied screen displayed for non-admin user",
+      "status": "PASSED",
+      "durationMs": 1417,
+      "actual": "Access Denied screen displayed for non-admin user",
+      "screenshot": ""
+    },
+    {
+      "id": "WEB_AUTH_003",
+      "module": "Authentication",
+      "name": "Logout clears JWT session and returns to Sign In",
+      "priority": "P0",
+      "expected": "User signed out and returned to Sign In",
+      "status": "PASSED",
+      "durationMs": 2456,
+      "actual": "User signed out and returned to Sign In",
+      "screenshot": ""
+    }
+  ]
+}

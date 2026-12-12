@@ -1,0 +1,39 @@
+{
+  "validUser": {
+    "name": "Nandini QA User",
+    "email": "nandini.qa@drugsense.ai",
+    "password": "QaPassword123!"
+  },
+  "invalidCredentials": [
+    { "email": "invalid-email", "password": "123", "reason": "Malformed email & short password" },
+    { "email": "unknown@drugsense.ai", "password": "WrongPassword99", "reason": "Unregistered user" }
+  ],
+  "compounds": [
+    {
+      "name": "Aspirin",
+      "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "formula": "C9H8O4",
+      "molecularWeight": "180.16",
+      "clogP": "1.19"
+    },
+    {
+      "name": "Imatinib",
+      "smiles": "Cc1ccc(cc1Nc2nccc(n2)c3cccnc3)C(=O)Nc4ccc(cc4N5CCN(CC5)C)C",
+      "formula": "C29H31N7O",
+      "molecularWeight": "493.60",
+      "clogP": "3.32"
+    },
+    {
+      "name": "Metformin",
+      "smiles": "CN(C)C(=N)N=C(N)N",
+      "formula": "C4H11N5",
+      "molecularWeight": "129.16",
+      "clogP": "-1.20"
+    }
+  ],
+  "chatPrompts": [
+    "Explain Kd Affinity Scale",
+    "What is cLogP parameter?",
+    "Explain AI Models metrics"
+  ]
+}

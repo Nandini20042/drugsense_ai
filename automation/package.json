@@ -1,0 +1,20 @@
+{
+  "name": "drugsense-ai-appium-automation",
+  "version": "1.0.0",
+  "description": "Enterprise Appium Android E2E Automation Framework for DrugSense AI (TypeScript + POM + Excel/HTML/JSON/Markdown Reports)",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "tsx runners/parallelRunner.ts",
+    "test:parallel": "WORKERS=2 tsx runners/parallelRunner.ts",
+    "report:validate": "tsx runners/parallelRunner.ts --validate-catalog"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "webdriverio": "^9.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

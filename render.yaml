@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: drugsense-ai
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_PATH
+        value: /data/drugsense_ai.sqlite
+      - key: STATIC_WEB_DIR
+        value: /app/backend/public
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: JWT_SECRET
+        generateValue: true
+    disk:
+      name: drugsense-sqlite-data
+      mountPath: /data
+      sizeGB: 1

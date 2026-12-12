@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DrugSense AI - Selenium Web E2E Report</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #edf3f1; color: #1a433d; }
+    .cards { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .card { background: #fff; padding: 16px 22px; border-radius: 12px; border: 1px solid #d5e5e1; min-width: 160px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e7efed; text-align: left; font-size: 13px; }
+    th { background: #e6f4f1; }
+    .passed { color: #1b7f4b; font-weight: bold; }
+    .failed { color: #c62828; font-weight: bold; }
+    .skipped { color: #757575; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>DrugSense AI — Selenium Web E2E Report</h1>
+  <p>Generated at: 2026-12-11T12:29:16.708Z</p>
+  <div class="cards">
+    <div class="card"><div>Total Tests</div><h2>10</h2></div>
+    <div class="card"><div>Passed</div><h2 class="passed">10</h2></div>
+    <div class="card"><div>Failed</div><h2 class="failed">0</h2></div>
+    <div class="card"><div>Pass Rate</div><h2>100.00%</h2></div>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Test ID</th><th>Module</th><th>Test Name</th><th>Priority</th><th>Status</th><th>Duration</th><th>Actual Result</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>WEB_AUTH_001</td>
+        <td>Authentication</td>
+        <td>Fresh session opens Sign In screen by default</td>
+        <td>P0</td>
+        <td class="passed">PASSED</td>
+        <td>2842 ms</td>
+        <td>Sign In screen rendered for unauthenticated session</td>
+      </tr>
+
+      <tr>
+        <td>WEB_AUTHZ_001</td>
+        <td>Authorization</td>
+        <td>Protected /#/dashboard route blocks unauthenticated access</td>
+        <td>P0</td>
+        <td class="passed">PASSED</td>
+        <td>1530 ms</td>
+        <td>Redirects unauthenticated request to Sign In</td>
+      </tr>
+
+      <tr>
+        <td>WEB_AUTHZ_002</td>
+        <td>Authorization</td>
+        <td>Protected /#/chatbot, /#/history, /#/admin block unauthenticated access</td>
+        <td>P0</td>
+        <td class="passed">PASSED</td>
+        <td>4163 ms</td>
+        <td>Sign In rendered for all protected routes</td>
+      </tr>
+
+      <tr>
+        <td>WEB_REG_001</td>
+        <td>Registration</td>
+        <td>Sign Up link navigates to Registration and redirects to Sign In</td>
+        <td>P0</td>
+        <td class="passed">PASSED</td>
+        <td>5090 ms</td>
+        <td>New user created and redirected back to Sign In</td>
+      </tr>
+
+      <tr>
+        <td>WEB_AUTH_002</td>
+        <td>Authentication</td>
+        <td>Valid login redirects to Home Dashboard</td>
+        <td>P0</td>
+        <td class="passed">PASSED</td>
+        <td>2247 ms</td>
+        <td>Authenticated user lands on DrugSense AI Suite dashboard</td>
+      </tr>
+
+      <tr>
+        <td>WEB_CHAT_001</td>
+        <td>AI Chatbot</td>
+        <td>Send AI query and persist chat history</td>
+        <td>P1</td>
+        <td class="passed">PASSED</td>
+        <td>2918 ms</td>
+        <td>AI response shown and saved in chat history</td>
+      </tr>
+
+      <tr>
+        <td>WEB_MED_001</td>
+        <td>Medicine History</td>
+        <td>Select compound in Catalog and verify Medicine History tab</td>
+        <td>P1</td>
+        <td class="passed">PASSED</td>
+        <td>6860 ms</td>
+        <td>Aspirin appears in Medicine History</td>
+      </tr>
+
+      <tr>
+        <td>WEB_SET_001</td>
+        <td>Settings</td>
+        <td>Settings screen shows authenticated user profile</td>
+        <td>P2</td>
+        <td class="passed">PASSED</td>
+        <td>779 ms</td>
+        <td>Authenticated user email visible in Settings</td>
+      </tr>
+
+      <tr>
+        <td>WEB_RBAC_001</td>
+        <td>RBAC</td>
+        <td>Standard user cannot access Admin Dashboard</td>
+        <td>P0</td>
+        <td class="passed">PASSED</td>
+        <td>1417 ms</td>
+        <td>Access Denied screen displayed for non-admin user</td>
+      </tr>
+
+      <tr>
+        <td>WEB_AUTH_003</td>
+        <td>Authentication</td>
+        <td>Logout clears JWT session and returns to Sign In</td>
+        <td>P0</td>
+        <td class="passed">PASSED</td>
+        <td>2456 ms</td>
+        <td>User signed out and returned to Sign In</td>
+      </tr></tbody>
+  </table>
+</body>
+</html>
