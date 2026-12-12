@@ -68,7 +68,7 @@ async function runWebE2E() {
       },
       async () => {
         await loginPage.open('/');
-        await loginPage.waitForSemanticsText('SIGN IN', 25000);
+        await loginPage.waitForSemanticsText('SIGN IN', 45000);
       },
       results
     );

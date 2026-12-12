@@ -1,5 +1,5 @@
 {
-  "baseUrl": "http://localhost:8080",
+  "baseUrl": "https://drugsense-ai-production.up.railway.app",
   "results": [
     {
       "id": "WEB_AUTH_001",
@@ -8,7 +8,7 @@
       "priority": "P0",
       "expected": "Sign In screen rendered for unauthenticated session",
       "status": "PASSED",
-      "durationMs": 2842,
+      "durationMs": 9348,
       "actual": "Sign In screen rendered for unauthenticated session",
       "screenshot": ""
     },
@@ -19,7 +19,7 @@
       "priority": "P0",
       "expected": "Redirects unauthenticated request to Sign In",
       "status": "PASSED",
-      "durationMs": 1530,
+      "durationMs": 1380,
       "actual": "Redirects unauthenticated request to Sign In",
       "screenshot": ""
     },
@@ -30,7 +30,7 @@
       "priority": "P0",
       "expected": "Sign In rendered for all protected routes",
       "status": "PASSED",
-      "durationMs": 4163,
+      "durationMs": 4081,
       "actual": "Sign In rendered for all protected routes",
       "screenshot": ""
     },
@@ -41,7 +41,7 @@
       "priority": "P0",
       "expected": "New user created and redirected back to Sign In",
       "status": "PASSED",
-      "durationMs": 5090,
+      "durationMs": 4995,
       "actual": "New user created and redirected back to Sign In",
       "screenshot": ""
     },
@@ -52,7 +52,7 @@
       "priority": "P0",
       "expected": "Authenticated user lands on DrugSense AI Suite dashboard",
       "status": "PASSED",
-      "durationMs": 2247,
+      "durationMs": 3868,
       "actual": "Authenticated user lands on DrugSense AI Suite dashboard",
       "screenshot": ""
     },
@@ -63,7 +63,7 @@
       "priority": "P1",
       "expected": "AI response shown and saved in chat history",
       "status": "PASSED",
-      "durationMs": 2918,
+      "durationMs": 3340,
       "actual": "AI response shown and saved in chat history",
       "screenshot": ""
     },
@@ -74,7 +74,7 @@
       "priority": "P1",
       "expected": "Aspirin appears in Medicine History",
       "status": "PASSED",
-      "durationMs": 6860,
+      "durationMs": 6451,
       "actual": "Aspirin appears in Medicine History",
       "screenshot": ""
     },
@@ -85,7 +85,7 @@
       "priority": "P2",
       "expected": "Authenticated user email visible in Settings",
       "status": "PASSED",
-      "durationMs": 779,
+      "durationMs": 722,
       "actual": "Authenticated user email visible in Settings",
       "screenshot": ""
     },
@@ -96,7 +96,7 @@
       "priority": "P0",
       "expected": "Access Denied screen displayed for non-admin user",
       "status": "PASSED",
-      "durationMs": 1417,
+      "durationMs": 1380,
       "actual": "Access Denied screen displayed for non-admin user",
       "screenshot": ""
     },
@@ -107,7 +107,7 @@
       "priority": "P0",
       "expected": "User signed out and returned to Sign In",
       "status": "PASSED",
-      "durationMs": 2456,
+      "durationMs": 2249,
       "actual": "User signed out and returned to Sign In",
       "screenshot": ""
     }

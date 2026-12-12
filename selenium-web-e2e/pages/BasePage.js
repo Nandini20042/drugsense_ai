@@ -129,30 +129,52 @@ class BasePage {
   }
 
   async typeIntoSemanticsInput(index, value) {
-    const inputEl = await this.driver.wait(
-      async () => {
-        return this.driver.executeScript(
-          `
-          const idx = arguments[0];
-          const list = Array.from(document.querySelectorAll('input, textarea')).filter(el => {
-            const r = el.getBoundingClientRect();
-            return r.width > 0 && r.height > 0;
-          });
-          if (list.length <= idx) return null;
-          const chosen = list[idx];
-          chosen.scrollIntoView({ block: 'center' });
-          chosen.focus();
-          return chosen;
-          `,
-          index
-        );
-      },
-      config.explicitWaitMs,
-      `Input index ${index} not available`
-    );
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      const inputEl = await this.driver.wait(
+        async () => {
+          return this.driver.executeScript(
+            `
+            const idx = arguments[0];
+            const list = Array.from(document.querySelectorAll('input, textarea')).filter(el => {
+              const r = el.getBoundingClientRect();
+              return r.width > 0 && r.height > 0;
+            });
+            if (list.length <= idx) return null;
+            const chosen = list[idx];
+            chosen.scrollIntoView({ block: 'center' });
+            chosen.click();
+            chosen.focus();
+            return chosen;
+            `,
+            index
+          );
+        },
+        config.explicitWaitMs,
+        `Input index ${index} not available`
+      );
 
-    await inputEl.sendKeys(Key.chord(Key.CONTROL, 'a'), Key.BACK_SPACE, value);
-    await this.driver.sleep(300);
+      await this.driver.sleep(200);
+      await inputEl.sendKeys(Key.chord(Key.CONTROL, 'a'), Key.BACK_SPACE, value);
+      await this.driver.sleep(300);
+
+      const currentVal = await this.driver.executeScript(
+        `
+        const idx = arguments[0];
+        const list = Array.from(document.querySelectorAll('input, textarea')).filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
+        return list[idx] ? (list[idx].value || '') : '';
+        `,
+        index
+      );
+      if (currentVal && currentVal.includes(value)) {
+        return;
+      }
+      if (attempt < 3) {
+        await this.driver.sleep(400);
+      }
+    }
   }
 
   async typeIntoInputByLabel(labelSnippet, value) {

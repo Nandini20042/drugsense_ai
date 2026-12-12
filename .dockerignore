@@ -1,9 +1,23 @@
-node_modules
-**/node_modules
 .git
 .dart_tool
-build
+.idea
+.vscode
+android
+ios
+linux
+macos
+windows
+web
+lib
+test
+automation
+selenium-web-e2e
 Test Results
 Vulnerability Test Results
+backend/node_modules
+backend/data
 backend/.env
-backend/data/*.sqlite*
+backend/tests
+build/*
+!build/web
+!build/web/**

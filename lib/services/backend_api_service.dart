@@ -56,7 +56,14 @@ class BackendApiService {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(AppConstants.backendBaseUrlKey);
     if (saved != null && saved.trim().isNotEmpty) {
-      return _normalizeUrl(saved);
+      final normalized = _normalizeUrl(saved);
+      final isStaleLocalUrl =
+          normalized == AppConstants.webBackendUrl ||
+          normalized == AppConstants.androidEmulatorBackendUrl;
+      if (_envBaseUrl.trim().isNotEmpty && isStaleLocalUrl) {
+        return _normalizeUrl(_envBaseUrl);
+      }
+      return normalized;
     }
     return defaultBaseUrl;
   }

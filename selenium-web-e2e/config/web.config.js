@@ -3,6 +3,6 @@ module.exports = {
   apiBaseUrl: process.env.API_BASE_URL || 'http://localhost:3000',
   headless: process.env.HEADLESS === 'true',
   implicitWaitMs: 3000,
-  explicitWaitMs: 15000,
-  pageLoadTimeoutMs: 30000,
+  explicitWaitMs: 35000,
+  pageLoadTimeoutMs: 45000,
 };
