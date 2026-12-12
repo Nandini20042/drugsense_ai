@@ -245,8 +245,9 @@ jobs:
           if [ -d "pipeline-artifacts/appium-reports/Summary" ]; then
             cp -r pipeline-artifacts/appium-reports/Summary/* site/reports/latest/ || true
           fi
-          if [ -f "pipeline-artifacts/selenium-reports/web-e2e-report.html" ]; then
-            cp pipeline-artifacts/selenium-reports/web-e2e-report.html site/reports/web/ || true
+          WEB_REPORT=$(find pipeline-artifacts/selenium-reports -name "web-e2e-report.html" | head -n 1)
+          if [ -n "$WEB_REPORT" ] && [ -f "$WEB_REPORT" ]; then
+            cp "$WEB_REPORT" site/reports/web/web-e2e-report.html || true
           fi
           cp -r site/reports/latest/* "site/reports/history/build-${{ github.run_number }}/" || true
 
