@@ -26,6 +26,7 @@ export async function createAndroidDriver(workerIndex = 0): Promise<AppiumBrowse
     'appium:systemPort': systemPort,
     'appium:noReset': appiumConfig.noReset,
     'appium:skipServerInstallation': appiumConfig.skipServerInstallation,
+    'appium:skipDeviceInitialization': appiumConfig.skipServerInstallation,
     'appium:ignoreHiddenApiPolicyError': true,
     'appium:newCommandTimeout': 180,
     'appium:autoGrantPermissions': true,
