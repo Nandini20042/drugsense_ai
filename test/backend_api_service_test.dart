@@ -57,6 +57,18 @@ void main() {
       await api.setCustomBaseUrl('');
       expect(await api.getBaseUrl(), BackendApiService.defaultBaseUrl);
 
+      // Stale localhost / emulator URLs must auto-upgrade to production URL
+      await api.setCustomBaseUrl('http://localhost:3000');
+      expect(
+        await api.getBaseUrl(),
+        'https://drugsense-ai-production.up.railway.app',
+      );
+      await api.setCustomBaseUrl('http://10.0.2.2:3000');
+      expect(
+        await api.getBaseUrl(),
+        'https://drugsense-ai-production.up.railway.app',
+      );
+
       await api.clearToken();
       expect(await api.getToken(), isNull);
     });

@@ -59,19 +59,22 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
           ],
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
           children: [
             // SEARCH FIELD
             TextField(
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: 'Search catalog parameters...',
-                prefixIcon: const Icon(Icons.search, color: Colors.white30),
+                prefixIcon: const Icon(Icons.search, color: AppTheme.textLightColor),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, size: 16, color: Colors.white54),
+                        icon: const Icon(Icons.clear, size: 16, color: AppTheme.textMediumColor),
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _searchQuery = '');
@@ -82,7 +85,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
                 fillColor: AppTheme.secondaryBackground,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.white10),
+                  borderSide: const BorderSide(color: Colors.black12),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -149,6 +152,8 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
             ),
           ],
         ),
+          ),
+        ),
       ),
     );
   }
@@ -176,7 +181,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
       decoration: BoxDecoration(
         color: AppTheme.secondaryBackground,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: Colors.black12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +196,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white12,
+                  color: AppTheme.softMintColor,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -204,9 +209,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
           const SizedBox(height: 10),
           Text(
             drug.description,
-            style: TextStyle(fontSize: 13, color: Colors.white.withOpacity(0.6), height: 1.4),
+            style: const TextStyle(fontSize: 13, color: AppTheme.textMediumColor, height: 1.4),
           ),
-          const Divider(color: Colors.white10, height: 20),
+          const Divider(color: Colors.black12, height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -229,7 +234,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
       decoration: BoxDecoration(
         color: AppTheme.secondaryBackground,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: Colors.black12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,7 +253,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white12,
+                  color: AppTheme.softMintColor,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -261,14 +266,14 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
           const SizedBox(height: 4),
           Text(
             'UniProt ID: ${protein.uniprotId}  |  Source: ${protein.organism}',
-            style: const TextStyle(fontSize: 11, color: Colors.white38),
+            style: const TextStyle(fontSize: 11, color: AppTheme.textLightColor),
           ),
           const SizedBox(height: 10),
           Text(
             protein.description,
-            style: TextStyle(fontSize: 13, color: Colors.white.withOpacity(0.6), height: 1.4),
+            style: const TextStyle(fontSize: 13, color: AppTheme.textMediumColor, height: 1.4),
           ),
-          const Divider(color: Colors.white10, height: 20),
+          const Divider(color: Colors.black12, height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -285,9 +290,9 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.white38, fontWeight: FontWeight.bold)),
+        Text(label, style: const TextStyle(fontSize: 10, color: AppTheme.textLightColor, fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
-        Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white70)),
+        Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.textDarkColor)),
       ],
     );
   }
@@ -297,16 +302,16 @@ class _DatabaseScreenState extends State<DatabaseScreen> with SingleTickerProvid
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.inventory_2_outlined, size: 60, color: Colors.white24),
+          Icon(Icons.inventory_2_outlined, size: 60, color: Colors.black.withOpacity(0.06)),
           const SizedBox(height: 16),
           const Text(
             'No Matches Found',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white60),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textMediumColor),
           ),
           const SizedBox(height: 6),
           Text(
             'Try altering your search query: "$_searchQuery"',
-            style: const TextStyle(fontSize: 13, color: Colors.white30),
+            style: const TextStyle(fontSize: 13, color: AppTheme.textLightColor),
           ),
         ],
       ),

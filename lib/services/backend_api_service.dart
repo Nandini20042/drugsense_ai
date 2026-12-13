@@ -6,6 +6,9 @@ import '../core/constants/app_constants.dart';
 import '../models/admin_dashboard_models.dart';
 import '../models/chat_history_model.dart';
 import '../models/medicine_history_model.dart';
+import '../models/prediction_model.dart';
+import '../models/drug_model.dart';
+import '../models/protein_model.dart';
 
 class BackendApiException implements Exception {
   final String message;
@@ -19,11 +22,14 @@ class BackendApiException implements Exception {
 
 class BackendApiService {
   static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const bool _useLocalBackend = bool.fromEnvironment('USE_LOCAL_BACKEND');
 
-  /// Resolves platform default URL:
-  /// - Web: http://localhost:3000
-  /// - Android Emulator: http://10.0.2.2:3000
-  /// - Physical Android device: set via Settings or --dart-define=API_BASE_URL=http://LAN_IP:3000
+  /// Resolves platform backend URL:
+  /// - Explicit build define: --dart-define=API_BASE_URL=...
+  /// - Web on hosted origin: same origin (Uri.base.origin)
+  /// - Local Web dev on localhost: http://localhost:3000
+  /// - Android (debug & release) default: https://drugsense-ai-production.up.railway.app
+  ///   (pass --dart-define=USE_LOCAL_BACKEND=true only for local Android emulator dev)
   static String get defaultBaseUrl {
     if (_envBaseUrl.trim().isNotEmpty) {
       return _normalizeUrl(_envBaseUrl);
@@ -36,12 +42,24 @@ class BackendApiService {
           Uri.base.hasScheme) {
         return _normalizeUrl(Uri.base.origin);
       }
-      return AppConstants.webBackendUrl;
+      if (_useLocalBackend || kDebugMode) {
+        return AppConstants.webBackendUrl;
+      }
+      return AppConstants.productionBackendUrl;
     }
-    if (defaultTargetPlatform == TargetPlatform.android) {
+    if (_useLocalBackend && defaultTargetPlatform == TargetPlatform.android) {
       return AppConstants.androidEmulatorBackendUrl;
     }
-    return AppConstants.webBackendUrl;
+    return AppConstants.productionBackendUrl;
+  }
+
+  static bool _isLocalDevUrl(String url) {
+    final lower = url.toLowerCase();
+    return lower == AppConstants.webBackendUrl ||
+        lower == AppConstants.androidEmulatorBackendUrl ||
+        lower.startsWith('http://localhost:') ||
+        lower.startsWith('http://127.0.0.1:') ||
+        lower.startsWith('http://10.0.2.2:');
   }
 
   static String _normalizeUrl(String url) {
@@ -57,11 +75,13 @@ class BackendApiService {
     final saved = prefs.getString(AppConstants.backendBaseUrlKey);
     if (saved != null && saved.trim().isNotEmpty) {
       final normalized = _normalizeUrl(saved);
-      final isStaleLocalUrl =
-          normalized == AppConstants.webBackendUrl ||
-          normalized == AppConstants.androidEmulatorBackendUrl;
-      if (_envBaseUrl.trim().isNotEmpty && isStaleLocalUrl) {
-        return _normalizeUrl(_envBaseUrl);
+      final allowLocalOverride =
+          _useLocalBackend ||
+          (kIsWeb &&
+              (Uri.base.host == 'localhost' || Uri.base.host == '127.0.0.1'));
+      if (_isLocalDevUrl(normalized) && !allowLocalOverride) {
+        await prefs.remove(AppConstants.backendBaseUrlKey);
+        return defaultBaseUrl;
       }
       return normalized;
     }
@@ -301,5 +321,78 @@ class BackendApiService {
 
     final data = await _request('GET', '/api/admin/users?$query', requiresAuth: true);
     return AdminUsersPageModel.fromJson(data);
+  }
+
+  // --- Predictions ---
+
+  Future<void> savePredictionRemote(PredictionModel prediction) async {
+    await _request(
+      'POST',
+      '/api/predictions',
+      requiresAuth: true,
+      body: prediction.toMap(),
+    );
+  }
+
+  Future<List<PredictionModel>> getPredictionsRemote() async {
+    final data = await _request('GET', '/api/predictions', requiresAuth: true);
+    final list = data['predictions'] as List<dynamic>? ?? [];
+    return list
+        .map((item) => PredictionModel.fromSupabase(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> deletePredictionRemote(String id) async {
+    await _request('DELETE', '/api/predictions/$id', requiresAuth: true);
+  }
+
+  Future<void> clearAllPredictionsRemote() async {
+    await _request('DELETE', '/api/predictions', requiresAuth: true);
+  }
+
+  // --- Custom Drugs ---
+
+  Future<void> saveCustomDrugRemote(DrugModel drug) async {
+    await _request(
+      'POST',
+      '/api/catalog/drugs',
+      requiresAuth: true,
+      body: drug.toMap(),
+    );
+  }
+
+  Future<List<DrugModel>> getCustomDrugsRemote() async {
+    final data = await _request('GET', '/api/catalog/drugs', requiresAuth: true);
+    final list = data['drugs'] as List<dynamic>? ?? [];
+    return list
+        .map((item) => DrugModel.fromSupabase(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> deleteCustomDrugRemote(String id) async {
+    await _request('DELETE', '/api/catalog/drugs/$id', requiresAuth: true);
+  }
+
+  // --- Custom Proteins ---
+
+  Future<void> saveCustomProteinRemote(ProteinModel protein) async {
+    await _request(
+      'POST',
+      '/api/catalog/proteins',
+      requiresAuth: true,
+      body: protein.toMap(),
+    );
+  }
+
+  Future<List<ProteinModel>> getCustomProteinsRemote() async {
+    final data = await _request('GET', '/api/catalog/proteins', requiresAuth: true);
+    final list = data['proteins'] as List<dynamic>? ?? [];
+    return list
+        .map((item) => ProteinModel.fromSupabase(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> deleteCustomProteinRemote(String id) async {
+    await _request('DELETE', '/api/catalog/proteins/$id', requiresAuth: true);
   }
 }
